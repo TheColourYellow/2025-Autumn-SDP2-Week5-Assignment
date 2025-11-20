@@ -10,8 +10,10 @@ pipeline {
         SONARQUBE_SERVER = 'SonarQubeServer'  // The name of the SonarQube server configured in Jenkins
         SONAR_TOKEN = 'sqa_361e7a4fec1da29b3598f67ee678c152fb64d31f' // Store the token securely
         DOCKERHUB_CREDENTIALS_ID = 'Docker_Hub'
-        DOCKERHUB_REPO = 'madeforworkblue/sep2_week5_f2025_demo'
+        DOCKERHUB_REPO = 'week5assignment'
+        DOCKER_IMAGE = 'assignment'
         DOCKER_IMAGE_TAG = 'latest'
+        DOCKERHUB_USER = 'madeforworkblue'
 
 
     }
@@ -48,23 +50,21 @@ pipeline {
 
 
         stage('Build Docker Image') {
-                    steps {
-                        script {
-                            docker.build("${DOCKERHUB_REPO}:${DOCKER_IMAGE_TAG}")
-                            // Or specify Dockerfile path explicitly if needed
-                            // docker.build("${DOCKERHUB_REPO}:${DOCKER_IMAGE_TAG}", "-f ./Dockerfile .")
-                        }
-                    }
+            steps {
+                script {
+                    bat "docker build -t ${DOCKERHUB_USER}/${DOCKERHUB_REPO}:${DOCKER_IMAGE_TAG} ."
                 }
+            }
+        }
 
-                stage('Push Docker Image to Docker Hub') {
-                    steps {
-                        script {
-                            docker.withRegistry('https://index.docker.io/v1/', DOCKERHUB_CREDENTIALS_ID) {
-                                docker.image("${DOCKERHUB_REPO}:${DOCKER_IMAGE_TAG}").push()
-                            }
-                        }
+        stage('Push Docker Image to Docker Hub') {
+            steps {
+                script {
+                    docker.withRegistry('https://index.docker.io/v1/', env.DOCKERHUB_CREDENTIALS_ID) {
+                        docker.image("${DOCKERHUB_USER}/${DOCKERHUB_REPO}:${DOCKER_IMAGE_TAG}").push()
                     }
                 }
+            }
+        }
     }
 }
